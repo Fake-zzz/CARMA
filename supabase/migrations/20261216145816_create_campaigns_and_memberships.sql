@@ -55,5 +55,8 @@ create policy campaign_members_select_self_or_owner
   on public.campaign_members for select to authenticated
   using (
     auth.uid() = user_id
-    or public.is_campaign_owner(campaign_id)
+    or exists (
+      select 1 from public.campaigns c
+      where c.id = campaign_members.campaign_id and c.owner_id = auth.uid()
+    )
   );
