@@ -176,7 +176,7 @@ async function loadCharacters(userId) {
   const container = document.getElementById("character-list");
   const { data, error } = await supabase
     .from("characters")
-    .select("id, public_id, name, updated_at")
+    .select("id, public_id, name, character_data, updated_at")
     .eq("owner_id", userId)
     .eq("system_slug", page === "order1" ? "ordem1" : "jlurpg")
     .order("updated_at", { ascending: false });
