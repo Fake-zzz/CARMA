@@ -176,7 +176,7 @@ async function loadCharacters(userId) {
   const container = document.getElementById("character-list");
   const { data, error } = await supabase
     .from("characters")
-    .select("id, public_id, name, character_data, updated_at")
+    .select("id, public_id, system_slug, name, character_data, updated_at")
     .eq("owner_id", userId)
     .eq("system_slug", page === "order1" ? "ordem1" : "jlurpg")
     .order("updated_at", { ascending: false });
@@ -190,15 +190,86 @@ async function loadCharacters(userId) {
     return;
   }
   container.replaceChildren(...data.map((character) => {
-    const card = document.createElement("a");
+    const card = document.createElement("article");
     card.className = "character-card";
-    card.href = `personagem/${character.public_id}`;
+    const link = document.createElement("a");
+    link.className = "character-card-link";
+    link.href = `personagem/${character.public_id}`;
     const name = document.createElement("h2");
     name.textContent = character.name;
-    const data = document.createElement("p");
-    data.className = "character-card-meta";
-    data.textContent = [character.character_data?.class, character.character_data?.origin, character.character_data?.nex ? `${character.character_data.nex}%` : "5%"].filter(Boolean).join(" · ");
-    card.append(name, data);
+    const summary = document.createElement("p");
+    summary.className = "character-card-meta";
+    summary.textContent = [character.character_data?.class, character.character_data?.origin, character.character_data?.nex ? `${character.character_data.nex}%` : "5%"].filter(Boolean).join(" · ");
+    link.append(name, summary);
+
+    const menuButton = document.createElement("button");
+    menuButton.className = "character-menu-button";
+    menuButton.type = "button";
+    menuButton.setAttribute("aria-label", `Ações para ${character.name}`);
+    menuButton.setAttribute("aria-haspopup", "menu");
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.textContent = "•••";
+    const menu = document.createElement("div");
+    menu.className = "character-menu";
+    menu.setAttribute("role", "menu");
+    menu.hidden = true;
+    const actions = [
+      ["share", "Compartilhar"],
+      ["duplicate", "Duplicar"],
+      ["delete", "Excluir"],
+    ];
+    for (const [action, label] of actions) {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = action === "delete" ? "character-menu-item is-danger" : "character-menu-item";
+      item.setAttribute("role", "menuitem");
+      item.textContent = label;
+      item.addEventListener("click", async () => {
+        menu.hidden = true;
+        menuButton.setAttribute("aria-expanded", "false");
+        if (action === "share") {
+          const systemPath = character.system_slug === "jlurpg" ? "jlurpg/personagem" : "ordem1/personagem";
+          const url = new URL(`${systemPath}/${character.public_id}`, APP_URL).href;
+          try {
+            await navigator.clipboard.writeText(url);
+            item.textContent = "Link copiado!";
+            setTimeout(() => { item.textContent = label; }, 1600);
+          } catch {
+            window.prompt("Copie o link do personagem:", url);
+          }
+        } else if (action === "duplicate") {
+          const { error: duplicateError } = await supabase.from("characters").insert({
+            owner_id: userId,
+            system_slug: character.system_slug || (page === "order1" ? "ordem1" : "jlurpg"),
+            name: `${character.name} (cópia)`.slice(0, 80),
+            character_data: character.character_data ?? {},
+          });
+          if (duplicateError) {
+            window.alert("Não foi possível duplicar a ficha. Tente novamente.");
+            console.error("Erro ao duplicar personagem:", duplicateError);
+          } else await loadCharacters(userId);
+        } else if (action === "delete") {
+          const confirmed = window.confirm(`Excluir “${character.name}”? Todas as informações desta ficha serão perdidas permanentemente. Não é possível reverter esta ação.`);
+          if (!confirmed) return;
+          const { error: deleteError } = await supabase.from("characters").delete().eq("id", character.id);
+          if (deleteError) {
+            window.alert("Não foi possível excluir a ficha. Tente novamente.");
+            console.error("Erro ao excluir personagem:", deleteError);
+          } else await loadCharacters(userId);
+        }
+      });
+      menu.append(item);
+    }
+    menuButton.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const shouldOpen = menu.hidden;
+      container.querySelectorAll(".character-menu").forEach((other) => { other.hidden = true; });
+      container.querySelectorAll(".character-menu-button").forEach((other) => other.setAttribute("aria-expanded", "false"));
+      menu.hidden = !shouldOpen;
+      menuButton.setAttribute("aria-expanded", String(shouldOpen));
+    });
+    card.append(link, menuButton, menu);
     return card;
   }));
 }
