@@ -24,23 +24,35 @@
         </nav>
       </header>
       <main class="systems-main" id="sistemas">
-        <div class="systems-heading"><p class="eyebrow"><span class="status-dot"></span> SUA PRÓXIMA AVENTURA</p><h1>Escolha um <span>sistema.</span></h1></div>
-        <a class="system-card" href="ordem1/" aria-label="Ordem Paranormal RPG 1">
-          <div class="system-card-art"><img src="assets/ordemlivro.jpg" alt="Capa do livro de regras de Ordem Paranormal RPG"></div>
-          <div class="system-card-copy"><span class="system-index">SISTEMA 01</span><h2>Ordem Paranormal RPG 1</h2><span class="system-card-link">Ver personagens <span aria-hidden="true">↗</span></span></div>
-        </a>
+        <section class="systems-section" aria-labelledby="systems-title">
+          <div class="systems-heading"><div><p class="eyebrow"><span class="status-dot"></span> SUA PRÓXIMA AVENTURA</p><h1 id="systems-title">Sistemas</h1></div></div>
+          <div class="systems-grid">
+            <a class="system-card" href="ordem1/" aria-label="Ordem Paranormal 1">
+              <img src="assets/ordemlivro.jpg" alt="Livro de regras de Ordem Paranormal">
+              <span class="system-card-title">Ordem Paranormal 1</span>
+            </a>
+            <a class="system-card system-card-jlu" href="jlurpg/" aria-label="Justice League Unlimited RPG">
+              <img src="assets/jlurpg.jpg" alt="Livro de regras de Justice League Unlimited RPG">
+              <span class="system-card-title">Justice League Unlimited RPG</span>
+            </a>
+          </div>
+        </section>
+        <section class="campaigns-section" aria-labelledby="campaigns-title">
+          <div class="campaigns-heading"><h2 id="campaigns-title">Campanhas</h2><button class="create-campaign-button" type="button"><span aria-hidden="true">+</span> Criar Campanha</button></div>
+          <div class="campaign-list" id="campaign-list" aria-live="polite"><p class="empty-state">Carregando campanhas…</p></div>
+        </section>
       </main>
       <footer class="site-footer"><a class="footer-brand" href="./" aria-label="C.A.R.M.A. — início"><img class="brand-logo brand-logo-footer recolor-logo" src="assets/CARMA_800p_alpha_white.png" alt="C.A.R.M.A."></a><span>Criador de Aventuras, Raças, Magias e Aventureiros</span><span class="copyright">© <span id="year"></span> C.A.R.M.A.</span></footer>
     </div>
     <button class="account-trigger" id="account-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="account-backdrop" hidden>
       <span class="account-trigger-avatar"><img id="account-avatar" alt="" hidden><span id="account-avatar-fallback" aria-hidden="true">?</span></span>
-      <span class="account-trigger-copy"><span class="account-trigger-name" id="account-trigger-name">Agente</span><span class="role-badge" id="account-trigger-role">Jogador</span></span>
+      <span class="account-trigger-copy"><span class="account-trigger-name" id="account-trigger-name">Agente</span></span>
     </button>
     <div class="account-backdrop" id="account-backdrop" hidden>
       <section class="account-panel" role="dialog" aria-modal="true" aria-labelledby="account-title">
         <button class="account-close" id="account-close" type="button" aria-label="Fechar configurações">×</button>
         <p class="account-kicker">CONFIGURAÇÕES DA CONTA</p>
-        <div class="account-profile-heading"><span class="account-panel-avatar"><img id="account-panel-avatar" alt="" hidden><span id="account-panel-avatar-fallback" aria-hidden="true">?</span></span><div><h2 id="account-title">Sua conta</h2><span class="role-badge" id="account-panel-role">Jogador</span></div></div>
+        <div class="account-profile-heading"><span class="account-panel-avatar"><img id="account-panel-avatar" alt="" hidden><span id="account-panel-avatar-fallback" aria-hidden="true">?</span></span><div><h2 id="account-title">Sua conta</h2></div></div>
         <form class="account-form" id="profile-form">
           <label for="profile-name">Nome de exibição</label><input id="profile-name" name="display_name" maxlength="80" autocomplete="nickname" required>
           <div class="account-form-actions"><button class="button button-primary" id="save-profile" type="submit">Salvar alterações</button></div>
