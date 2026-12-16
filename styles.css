@@ -288,7 +288,6 @@ h1 span { color: var(--accent); }
   border: 1px solid rgba(96,161,80,.38); border-radius: 999px; background: rgba(96,161,80,.14);
   color: #60a150; font-size: 9px; font-weight: 700; letter-spacing: .03em;
 }
-.account-trigger-chevron { margin-left: 5px; color: #aaa; font-size: 15px; }
 .account-backdrop {
   position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end;
   justify-content: flex-start; padding: 22px; background: rgba(7,7,8,.52);
