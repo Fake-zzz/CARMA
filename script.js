@@ -148,11 +148,35 @@ function renderAccount(profile) {
   setAvatar("account-panel-avatar", "account-panel-avatar-fallback", profile.avatar_url, profile.display_name);
 }
 
+async function createCharacter(userId) {
+  const button = document.querySelector(".create-character-button");
+  button.disabled = true;
+  const { data, error } = await supabase.from("characters").insert({
+    owner_id: userId,
+    system_slug: "ordem1",
+    name: "Novo Personagem",
+    character_data: {
+      class: "Combatente", origin: "Nenhuma",
+      attributes: { agi: 1, int: 1, for: 1, pre: 1, vig: 1 },
+      nex: 5, pd_per_turn: 0, movement: 0,
+      hp: { current: 0, max: 0 }, sanity: { current: 0, max: 0 },
+      effort: { current: 0, max: 0 }, defense: 0, block: 0, dodge: 0,
+      protection: "Nenhuma", resistances: "", proficiencies: "",
+    },
+  }).select("public_id").single();
+  button.disabled = false;
+  if (error || !data?.public_id) {
+    console.error("Erro ao criar personagem:", error);
+    return;
+  }
+  window.location.href = `personagem/${data.public_id}`;
+}
+
 async function loadCharacters(userId) {
   const container = document.getElementById("character-list");
   const { data, error } = await supabase
     .from("characters")
-    .select("id, name, updated_at")
+    .select("id, public_id, name, updated_at")
     .eq("owner_id", userId)
     .eq("system_slug", page === "order1" ? "ordem1" : "jlurpg")
     .order("updated_at", { ascending: false });
@@ -166,11 +190,15 @@ async function loadCharacters(userId) {
     return;
   }
   container.replaceChildren(...data.map((character) => {
-    const card = document.createElement("article");
+    const card = document.createElement("a");
     card.className = "character-card";
+    card.href = `personagem/${character.public_id}`;
     const name = document.createElement("h2");
     name.textContent = character.name;
-    card.append(name);
+    const data = document.createElement("p");
+    data.className = "character-card-meta";
+    data.textContent = [character.character_data?.class, character.character_data?.origin, character.character_data?.nex ? `${character.character_data.nex}%` : "5%"].filter(Boolean).join(" · ");
+    card.append(name, data);
     return card;
   }));
 }
@@ -220,6 +248,7 @@ async function initApp() {
     appShell.hidden = false;
     loading.hidden = true;
     if (page === "order1" || page === "jlurpg") await loadCharacters(session.user.id);
+    if (page === "order1") document.querySelector(".create-character-button")?.addEventListener("click", () => createCharacter(session.user.id));
     if (page === "app") await loadCampaigns(session.user.id);
 
     const menuToggle = document.querySelector(".menu-toggle");
@@ -308,5 +337,98 @@ async function initApp() {
   }
 }
 
+if (page === "character") initCharacterPage();
 if (page === "login") initLogin();
 if (page === "app" || page === "order1" || page === "jlurpg") initApp();
+
+const CHARACTER_DEFAULTS = {
+  class: "Combatente", origin: "Nenhuma",
+  attributes: { agi: 1, int: 1, for: 1, pre: 1, vig: 1 },
+  nex: 5, pd_per_turn: 0, movement: 0,
+  hp: { current: 0, max: 0 }, sanity: { current: 0, max: 0 },
+  effort: { current: 0, max: 0 }, defense: 0, block: 0, dodge: 0,
+  protection: "Nenhuma", resistances: "", proficiencies: "",
+};
+
+function fillCharacterForm(data) {
+  for (const [key, value] of Object.entries(data)) {
+    if (key === "attributes" || key === "hp" || key === "sanity" || key === "effort") {
+      for (const [subkey, subvalue] of Object.entries(value ?? {})) {
+        const input = document.querySelector(`[name="${key}.${subkey}"]`);
+        if (input) input.value = subvalue;
+      }
+    } else {
+      const input = document.querySelector(`[name="${key}"]`);
+      if (input) input.value = value ?? "";
+    }
+  }
+}
+
+function readCharacterForm() {
+  const data = structuredClone(CHARACTER_DEFAULTS);
+  const form = document.getElementById("character-form");
+  for (const [key, value] of Object.entries(data)) {
+    if (key === "attributes" || key === "hp" || key === "sanity" || key === "effort") {
+      for (const subkey of Object.keys(value)) {
+        const input = form.elements.namedItem(`${key}.${subkey}`);
+        data[key][subkey] = Number(input.value || 0);
+      }
+    } else {
+      const input = form.elements.namedItem(key);
+      data[key] = ["nex", "pd_per_turn", "movement", "defense", "block", "dodge"].includes(key) ? Number(input.value || 0) : input.value;
+    }
+  }
+  return data;
+}
+
+async function initCharacterPage() {
+  const loading = document.getElementById("character-loading");
+  const form = document.getElementById("character-form");
+  const id = location.pathname.match(/\/ordem1\/personagem\/([A-Za-z0-9]{20})\/?$/)?.[1];
+  if (!id) { loading.textContent = "Link de personagem inválido."; return; }
+
+  const { data: publicRows, error: publicError } = await supabase.rpc("get_public_character", { p_public_id: id });
+  const publicCharacter = publicRows?.[0];
+  if (publicError || !publicCharacter || publicCharacter.system_slug !== "ordem1") {
+    loading.textContent = "Personagem não encontrado.";
+    return;
+  }
+
+  let ownedCharacter = null;
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session) {
+    const { data } = await supabase.from("characters").select("id, owner_id, name, character_data").eq("public_id", id).maybeSingle();
+    if (data?.owner_id === session.user.id) ownedCharacter = data;
+  }
+
+  const character = ownedCharacter ?? publicCharacter;
+  const data = { ...CHARACTER_DEFAULTS, ...(character.character_data ?? {}) };
+  data.attributes = { ...CHARACTER_DEFAULTS.attributes, ...(character.character_data?.attributes ?? {}) };
+  for (const key of ["hp", "sanity", "effort"]) data[key] = { ...CHARACTER_DEFAULTS[key], ...(character.character_data?.[key] ?? {}) };
+  document.getElementById("character-name").value = character.name;
+  fillCharacterForm(data);
+  form.querySelectorAll("input, select").forEach((input) => { input.disabled = !ownedCharacter; });
+  document.getElementById("character-loading").hidden = true;
+  document.getElementById("character-content").hidden = false;
+  document.getElementById("character-access").textContent = ownedCharacter ? "Suas alterações são salvas automaticamente." : "Visualização somente leitura.";
+
+  if (!ownedCharacter) return;
+  let saveTimer;
+  form.addEventListener("input", scheduleSave);
+  form.addEventListener("change", scheduleSave);
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    document.getElementById("save-status").textContent = "Alterações pendentes…";
+    saveTimer = setTimeout(save, 500);
+  }
+  async function save() {
+    const name = document.getElementById("character-name").value.trim() || "Sem nome";
+    const characterData = readCharacterForm();
+    document.getElementById("save-status").textContent = "Salvando…";
+    const { error } = await supabase.from("characters").update({
+      name, character_data: characterData, updated_at: new Date().toISOString(),
+    }).eq("id", ownedCharacter.id);
+    document.getElementById("save-status").textContent = error ? "Falha ao salvar. Tente novamente." : "Salvo automaticamente.";
+  }
+}
+
