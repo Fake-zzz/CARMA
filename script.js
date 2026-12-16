@@ -176,7 +176,7 @@ async function loadCharacters(userId) {
   const container = document.getElementById("character-list");
   const { data, error } = await supabase
     .from("characters")
-    .select("id, public_id, system_slug, name, character_data, updated_at")
+    .select("id, public_id, system_slug, name, character_data, created_at, updated_at")
     .eq("owner_id", userId)
     .eq("system_slug", page === "order1" ? "ordem1" : "jlurpg")
     .order("updated_at", { ascending: false });
@@ -200,7 +200,10 @@ async function loadCharacters(userId) {
     const summary = document.createElement("p");
     summary.className = "character-card-meta";
     summary.textContent = [character.character_data?.class, character.character_data?.origin, character.character_data?.nex ? `${character.character_data.nex}%` : "5%"].filter(Boolean).join(" · ");
-    link.append(name, summary);
+    const created = document.createElement("p");
+    created.className = "character-card-date";
+    created.textContent = new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium" }).format(new Date(character.created_at));
+    link.append(name, summary, created);
 
     const menuButton = document.createElement("button");
     menuButton.className = "character-menu-button";
