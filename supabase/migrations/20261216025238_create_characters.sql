@@ -15,23 +15,23 @@ alter table public.characters enable row level security;
 revoke all on table public.characters from anon, authenticated;
 grant select, insert, update, delete on table public.characters to authenticated;
 
-drop policy if exists "Users can read their own characters" on public.characters;
-create policy "Users can read their own characters"
+drop policy if exists characters_select_own on public.characters;
+create policy characters_select_own
   on public.characters for select to authenticated
   using (auth.uid() = owner_id);
 
-drop policy if exists "Users can create their own characters" on public.characters;
-create policy "Users can create their own characters"
+drop policy if exists characters_insert_own on public.characters;
+create policy characters_insert_own
   on public.characters for insert to authenticated
   with check (auth.uid() = owner_id);
 
-drop policy if exists "Users can update their own characters" on public.characters;
-create policy "Users can update their own characters"
+drop policy if exists characters_update_own on public.characters;
+create policy characters_update_own
   on public.characters for update to authenticated
   using (auth.uid() = owner_id)
   with check (auth.uid() = owner_id);
 
-drop policy if exists "Users can delete their own characters" on public.characters;
-create policy "Users can delete their own characters"
+drop policy if exists characters_delete_own on public.characters;
+create policy characters_delete_own
   on public.characters for delete to authenticated
   using (auth.uid() = owner_id);
