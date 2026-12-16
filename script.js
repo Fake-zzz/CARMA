@@ -22,11 +22,16 @@ async function recolorLogos() {
       const context = canvas.getContext("2d", { willReadFrequently: true });
       context.drawImage(image, 0, 0);
       const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+      const accent = getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#ff425f";
+      const color = accent.match(/^#([\da-f]{6})$/i)?.[1] || "ff425f";
+      const red = parseInt(color.slice(0, 2), 16);
+      const green = parseInt(color.slice(2, 4), 16);
+      const blue = parseInt(color.slice(4, 6), 16);
       for (let i = 0; i < pixels.data.length; i += 4) {
         if (pixels.data[i + 3] === 0) continue;
-        pixels.data[i] = 255;
-        pixels.data[i + 1] = 66;
-        pixels.data[i + 2] = 95;
+        pixels.data[i] = red;
+        pixels.data[i + 1] = green;
+        pixels.data[i + 2] = blue;
       }
       context.putImageData(pixels, 0, 0);
       image.src = canvas.toDataURL("image/png");
@@ -117,7 +122,7 @@ function setAccountStatus(message, isError = false) {
 function openAccountMenu(profile) {
   const backdrop = document.getElementById("account-backdrop");
   document.getElementById("profile-name").value = profile.display_name;
-  document.getElementById("profile-avatar-url").value = profile.avatar_url || "";
+  
   document.getElementById("delete-confirmation").hidden = true;
   document.getElementById("confirm-delete-check").checked = false;
   document.getElementById("delete-account-button").disabled = true;
@@ -145,6 +150,33 @@ function renderAccount(profile) {
   setAvatar("account-panel-avatar", "account-panel-avatar-fallback", profile.avatar_url, profile.display_name);
 }
 
+async function loadCharacters(userId) {
+  const container = document.getElementById("character-list");
+  const { data, error } = await supabase
+    .from("characters")
+    .select("id, name, updated_at")
+    .eq("owner_id", userId)
+    .eq("system_slug", "ordem1")
+    .order("updated_at", { ascending: false });
+  if (error) {
+    container.innerHTML = '<p class="empty-state">Não foi possível carregar os personagens.</p>';
+    console.error("Erro ao carregar personagens:", error);
+    return;
+  }
+  if (!data?.length) {
+    container.innerHTML = '<p class="empty-state">Sem Personagens</p>';
+    return;
+  }
+  container.replaceChildren(...data.map((character) => {
+    const card = document.createElement("article");
+    card.className = "character-card";
+    const name = document.createElement("h2");
+    name.textContent = character.name;
+    card.append(name);
+    return card;
+  }));
+}
+
 async function initApp() {
   const loading = document.getElementById("auth-loading");
   const appShell = document.getElementById("app-shell");
@@ -155,12 +187,12 @@ async function initApp() {
   }
 
   try {
-    const discordProfile = providerProfile(session.user);
     const profile = await getOrCreateProfile(session.user);
     renderAccount(profile);
     await recolorLogos();
     appShell.hidden = false;
     loading.hidden = true;
+    if (page === "order1") await loadCharacters(session.user.id);
 
     const trigger = document.getElementById("account-trigger");
     trigger.hidden = false;
@@ -175,42 +207,19 @@ async function initApp() {
       if (event.key === "Escape") closeAccountMenu();
     });
 
-    const avatarInput = document.getElementById("profile-avatar-url");
-    avatarInput.addEventListener("input", () => {
-      setAvatar("account-panel-avatar", "account-panel-avatar-fallback", avatarInput.value.trim(), document.getElementById("profile-name").value || profile.display_name);
-    });
-    document.getElementById("profile-name").addEventListener("input", (event) => {
-      setAvatar("account-panel-avatar", "account-panel-avatar-fallback", avatarInput.value.trim() || profile.avatar_url, event.target.value || profile.display_name);
-    });
-    document.getElementById("restore-discord-avatar").addEventListener("click", () => {
-      avatarInput.value = discordProfile.avatar || "";
-      setAvatar("account-panel-avatar", "account-panel-avatar-fallback", discordProfile.avatar, profile.display_name);
-    });
-
     document.getElementById("profile-form").addEventListener("submit", async (event) => {
       event.preventDefault();
       const saveButton = document.getElementById("save-profile");
       const displayName = document.getElementById("profile-name").value.trim();
-      const avatarUrl = avatarInput.value.trim() || null;
       if (!displayName || displayName.length > 80) {
         setAccountStatus("Informe um nome de até 80 caracteres.", true);
         return;
       }
-      if (avatarUrl) {
-        try {
-          const parsed = new URL(avatarUrl);
-          if (parsed.protocol !== "https:") throw new Error("HTTPS required");
-        } catch {
-          setAccountStatus("Use um link HTTPS válido para a foto.", true);
-          return;
-        }
-      }
-
       saveButton.disabled = true;
       setAccountStatus("Salvando…");
       const { data, error } = await supabase
         .from("profiles")
-        .update({ display_name: displayName, avatar_url: avatarUrl, updated_at: new Date().toISOString() })
+        .update({ display_name: displayName, updated_at: new Date().toISOString() })
         .eq("id", session.user.id)
         .select("id, display_name, avatar_url, role, created_at, updated_at")
         .single();
@@ -263,4 +272,4 @@ async function initApp() {
 }
 
 if (page === "login") initLogin();
-if (page === "app") initApp();
+if (page === "app" || page === "order1") initApp();
