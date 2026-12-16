@@ -10,6 +10,7 @@ const APP_BASE_PATH = new URL("./", import.meta.url).pathname;
 const APP_URL = new URL(APP_BASE_PATH, window.location.origin).href;
 const LOGIN_URL = new URL("login/", APP_URL).href;
 const page = document.body.dataset.page;
+let pendingCharacterDelete = null;
 
 async function recolorLogos() {
   const logos = [...document.querySelectorAll(".recolor-logo")];
@@ -252,13 +253,13 @@ async function loadCharacters(userId) {
             console.error("Erro ao duplicar personagem:", duplicateError);
           } else await loadCharacters(userId);
         } else if (action === "delete") {
-          const confirmed = window.confirm(`Excluir “${character.name}”? Todas as informações desta ficha serão perdidas permanentemente. Não é possível reverter esta ação.`);
-          if (!confirmed) return;
-          const { error: deleteError } = await supabase.from("characters").delete().eq("id", character.id);
-          if (deleteError) {
-            window.alert("Não foi possível excluir a ficha. Tente novamente.");
-            console.error("Erro ao excluir personagem:", deleteError);
-          } else await loadCharacters(userId);
+          pendingCharacterDelete = { id: character.id, name: character.name, userId };
+          document.getElementById("character-delete-name").textContent = character.name;
+          document.getElementById("character-delete-check").checked = false;
+          document.getElementById("character-delete-final").disabled = true;
+          document.getElementById("character-delete-status").textContent = "";
+          document.getElementById("character-delete-backdrop").hidden = false;
+          document.getElementById("character-delete-close").focus();
         }
       });
       menu.append(item);
@@ -337,6 +338,40 @@ async function initApp() {
     const trigger = document.getElementById("account-trigger");
     trigger.hidden = false;
     trigger.addEventListener("click", () => openAccountMenu(profile));
+
+    const deleteBackdrop = document.getElementById("character-delete-backdrop");
+    const closeCharacterDelete = () => {
+      deleteBackdrop.hidden = true;
+      pendingCharacterDelete = null;
+    };
+    document.getElementById("character-delete-close").addEventListener("click", closeCharacterDelete);
+    deleteBackdrop.addEventListener("click", (event) => {
+      if (event.target === deleteBackdrop) closeCharacterDelete();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !deleteBackdrop.hidden) closeCharacterDelete();
+    });
+    document.getElementById("character-delete-check").addEventListener("change", (event) => {
+      document.getElementById("character-delete-final").disabled = !event.target.checked;
+    });
+    document.getElementById("character-delete-final").addEventListener("click", async (event) => {
+      if (!pendingCharacterDelete || !document.getElementById("character-delete-check").checked) return;
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.textContent = "Excluindo…";
+      const { error } = await supabase.from("characters").delete().eq("id", pendingCharacterDelete.id);
+      if (error) {
+        document.getElementById("character-delete-status").textContent = "Não foi possível excluir a ficha. Tente novamente.";
+        button.textContent = "Excluir permanentemente";
+        button.disabled = false;
+        console.error("Erro ao excluir personagem:", error);
+        return;
+      }
+      const userId = pendingCharacterDelete.userId;
+      closeCharacterDelete();
+      button.textContent = "Excluir permanentemente";
+      await loadCharacters(userId);
+    });
 
     const backdrop = document.getElementById("account-backdrop");
     backdrop.addEventListener("click", (event) => {
