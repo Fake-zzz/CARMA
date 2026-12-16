@@ -194,6 +194,15 @@ async function initApp() {
     loading.hidden = true;
     if (page === "order1") await loadCharacters(session.user.id);
 
+    const menuToggle = document.querySelector(".menu-toggle");
+    const siteNav = document.getElementById("site-nav");
+    if (menuToggle && siteNav) {
+      menuToggle.addEventListener("click", () => {
+        const isOpen = siteNav.classList.toggle("is-open");
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+      });
+    }
+
     const trigger = document.getElementById("account-trigger");
     trigger.hidden = false;
     trigger.addEventListener("click", () => openAccountMenu(profile));
