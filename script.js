@@ -309,4 +309,4 @@ async function initApp() {
 }
 
 if (page === "login") initLogin();
-if (page === "app" || page === "order1") initApp();
+if (page === "app" || page === "order1" || page === "jlurpg") initApp();
