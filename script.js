@@ -144,8 +144,6 @@ function closeAccountMenu() {
 
 function renderAccount(profile) {
   document.getElementById("account-trigger-name").textContent = profile.display_name;
-  document.getElementById("account-trigger-role").textContent = profile.role;
-  document.getElementById("account-panel-role").textContent = profile.role;
   setAvatar("account-avatar", "account-avatar-fallback", profile.avatar_url, profile.display_name);
   setAvatar("account-panel-avatar", "account-panel-avatar-fallback", profile.avatar_url, profile.display_name);
 }
@@ -156,7 +154,7 @@ async function loadCharacters(userId) {
     .from("characters")
     .select("id, name, updated_at")
     .eq("owner_id", userId)
-    .eq("system_slug", "ordem1")
+    .eq("system_slug", page === "order1" ? "ordem1" : "jlurpg")
     .order("updated_at", { ascending: false });
   if (error) {
     container.innerHTML = '<p class="empty-state">Não foi possível carregar os personagens.</p>';
@@ -177,6 +175,35 @@ async function loadCharacters(userId) {
   }));
 }
 
+async function loadCampaigns(userId) {
+  const container = document.getElementById("campaign-list");
+  const [owned, memberships] = await Promise.all([
+    supabase.from("campaigns").select("id, name, updated_at").eq("owner_id", userId).eq("is_active", true),
+    supabase.from("campaign_members").select("campaign:campaigns!inner(id, name, updated_at, is_active)").eq("user_id", userId).eq("campaign.is_active", true),
+  ]);
+  if (owned.error || memberships.error) {
+    container.innerHTML = '<p class="empty-state">Não foi possível carregar as campanhas.</p>';
+    console.error("Erro ao carregar campanhas:", owned.error || memberships.error);
+    return;
+  }
+  const campaigns = new Map();
+  for (const campaign of owned.data ?? []) campaigns.set(campaign.id, campaign);
+  for (const row of memberships.data ?? []) if (row.campaign) campaigns.set(row.campaign.id, row.campaign);
+  const list = [...campaigns.values()].sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+  if (!list.length) {
+    container.innerHTML = '<p class="empty-state">Sem Campanhas Ativas</p>';
+    return;
+  }
+  container.replaceChildren(...list.map((campaign) => {
+    const card = document.createElement("article");
+    card.className = "campaign-card";
+    const name = document.createElement("h3");
+    name.textContent = campaign.name;
+    card.append(name);
+    return card;
+  }));
+}
+
 async function initApp() {
   const loading = document.getElementById("auth-loading");
   const appShell = document.getElementById("app-shell");
@@ -192,7 +219,8 @@ async function initApp() {
     await recolorLogos();
     appShell.hidden = false;
     loading.hidden = true;
-    if (page === "order1") await loadCharacters(session.user.id);
+    if (page === "order1" || page === "jlurpg") await loadCharacters(session.user.id);
+    if (page === "app") await loadCampaigns(session.user.id);
 
     const menuToggle = document.querySelector(".menu-toggle");
     const siteNav = document.getElementById("site-nav");
