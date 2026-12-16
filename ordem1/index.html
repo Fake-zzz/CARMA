@@ -4,7 +4,7 @@
 <link rel="icon" type="image/png" href="../assets/CARMA_800p_alpha.png"><meta name="description" content="Personagens de Ordem Paranormal RPG no C.A.R.M.A.">
 <title>Ordem Paranormal RPG 1 — C.A.R.M.A.</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css?v=carma-20261216-actions2"><script type="module" src="../script.js?v=carma-20261216-actions2"></script></head>
+<link rel="stylesheet" href="../styles.css?v=carma-20261216-delete-modal1"><script type="module" src="../script.js?v=carma-20261216-actions2"></script></head>
 <body class="order1-page" data-page="order1">
 <div class="auth-loading" id="auth-loading" role="status"><span class="loading-mark">C</span><span>Verificando sua sessão…</span></div>
 <div class="order1-shell" id="app-shell" hidden><header class="order1-header">
@@ -22,4 +22,15 @@
       <div class="account-actions"><button class="account-action" id="logout-button" type="button">Sair da conta <span aria-hidden="true">↗</span></button><button class="account-action account-action-danger" id="show-delete-confirm" type="button">Excluir conta</button></div>
       <div class="delete-confirmation" id="delete-confirmation" hidden><p>Excluir sua conta apagará permanentemente seu perfil e os dados vinculados. Essa ação não pode ser desfeita.</p><label class="confirm-check"><input id="confirm-delete-check" type="checkbox"> Entendo que a exclusão é permanente</label><button class="delete-final-button" id="delete-account-button" type="button" disabled>Excluir permanentemente</button></div>
     </section></div>
+<div class="account-backdrop character-delete-backdrop" id="character-delete-backdrop" hidden>
+  <section class="character-delete-panel" role="alertdialog" aria-modal="true" aria-labelledby="character-delete-title" aria-describedby="character-delete-warning">
+    <button class="account-close" id="character-delete-close" type="button" aria-label="Cancelar exclusão">×</button>
+    <p class="account-kicker character-delete-kicker">CONFIRMAÇÃO DE EXCLUSÃO</p>
+    <h2 id="character-delete-title">Excluir personagem?</h2>
+    <p class="character-delete-warning" id="character-delete-warning">A ficha de <strong id="character-delete-name"></strong> e todas as suas informações serão perdidas permanentemente. Não é possível reverter esta ação.</p>
+    <label class="character-delete-check"><input id="character-delete-check" type="checkbox"> Entendo que a exclusão é permanente</label>
+    <p class="character-delete-status" id="character-delete-status" role="status" aria-live="polite"></p>
+    <button class="character-delete-final" id="character-delete-final" type="button" disabled>Excluir permanentemente</button>
+  </section>
+</div>
 </body></html>
