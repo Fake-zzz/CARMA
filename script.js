@@ -179,7 +179,7 @@ async function loadCharacters(userId) {
     .from("characters")
     .select("id, public_id, system_slug, name, character_data, created_at, updated_at")
     .eq("owner_id", userId)
-    .eq("system_slug", page === "order1" ? "ordem1" : "jlurpg")
+    .eq("system_slug", ({ order1: "ordem1", jlurpg: "jlurpg", dagger: "dagger" })[page])
     .order("updated_at", { ascending: false });
   if (error) {
     container.innerHTML = '<p class="empty-state">Não foi possível carregar os personagens.</p>';
@@ -322,7 +322,7 @@ async function initApp() {
     await recolorLogos();
     appShell.hidden = false;
     loading.hidden = true;
-    if (page === "order1" || page === "jlurpg") await loadCharacters(session.user.id);
+    if (["order1", "jlurpg", "dagger"].includes(page)) await loadCharacters(session.user.id);
     if (page === "order1") document.querySelector(".create-character-button")?.addEventListener("click", () => createCharacter(session.user.id));
     if (page === "app") await loadCampaigns(session.user.id);
 
@@ -448,7 +448,7 @@ async function initApp() {
 
 if (page === "character") initCharacterPage();
 if (page === "login") initLogin();
-if (page === "app" || page === "order1" || page === "jlurpg") initApp();
+if (page === "app" || ["order1", "jlurpg", "dagger"].includes(page)) initApp();
 
 const CHARACTER_DEFAULTS = {
   class: "Combatente", origin: "Nenhuma",
