@@ -4,7 +4,7 @@
 <link rel="icon" type="image/png" href="../../assets/CARMA_800p_alpha.png"><meta name="description" content="Personagens de Ordem Paranormal RPG no C.A.R.M.A.">
 <title>Novo Personagem — Ordem Paranormal RPG 1 — C.A.R.M.A.</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../styles.css?v=wizard1"><script type="module" src="../../script.js?v=wizard1"></script></head>
+<link rel="stylesheet" href="../../styles.css?v=wizard2"><script type="module" src="../../script.js?v=wizard2"></script></head>
 <body class="order1-page" data-page="new-character">
 <div class="auth-loading" id="auth-loading" role="status"><span class="loading-mark">C</span><span>Verificando sua sessão…</span></div>
 <div class="order1-shell" id="app-shell" hidden><header class="order1-header">
@@ -12,11 +12,11 @@
 <div class="order1-header-actions"><nav class="site-nav" aria-label="Navegação principal"><a href="../">Ordem Paranormal RPG 1</a></nav></div></header>
 <main class="wizard">
 <nav class="wizard-tabs"><button data-tab="0">CONCEITO</button><button data-tab="1">ORIGEM</button><button data-tab="2">CLASSE</button><button data-tab="3">ATRIBUTOS</button></nav>
-<section data-page="0"><div class="wizard-grid"><div><label>Nome do Personagem<input name="name"></label><label>Histórico<textarea name="history"></textarea></label><label>Objetivo<textarea name="objective"></textarea></label></div><div><label>Aparência e Personalidade<textarea name="appearance"></textarea></label></div></div></section>
+<section data-page="0"><div class="wizard-grid"><div><label>Nome do Personagem<input name="name"></label><label>Histórico<textarea name="history"></textarea></label><label>Objetivo<textarea name="objective"></textarea></label></div><div><label>Aparência e Personalidade<textarea name="appearance"></textarea></label><aside class="concept-tip"><h3>Dica</h3><p>Use estas perguntas para desenvolver o conceito:</p><ul><li>O que fazia antes de entrar para a Ordem?</li><li>Qual foi o primeiro evento paranormal que presenciou?</li><li>Qual é sua motivação hoje?</li><li>Como é sua personalidade?</li></ul></aside></div></div></section>
 <section data-page="1" hidden><p>Escolha uma origem.</p><div id="origin-filters"></div><div class="wizard-grid"><div id="origin-list"></div><div id="origin-detail">Selecione uma origem.</div></div></section>
 <section data-page="2" hidden><div class="wizard-grid"><div id="class-list"></div><div id="class-detail"></div></div><div id="progression"></div><button disabled>Escolha uma Trilha</button></section>
-<section data-page="3" hidden><div id="attrs"></div><p>Pontos restantes: <b id="remaining">4</b></p><button id="finish">Concluir Personagem</button></section>
-<div class="wizard-controls"><button id="back">Voltar</button><button id="next">Continuar</button></div><div id="toast"></div></main></div>
+<section data-page="3" hidden><div class="pentagon"><div id="attrs"></div><strong class="pentagon-title">ATRIBUTOS</strong></div><p class="points-counter">Pontos restantes: <b id="remaining">4</b></p><button id="finish">Concluir Personagem</button></section>
+<div id="toast"></div></main></div>
     <button class="account-trigger" id="account-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="account-backdrop" hidden>
       <span class="account-trigger-avatar"><img id="account-avatar" alt="" hidden><span id="account-avatar-fallback" aria-hidden="true">?</span></span><span class="account-trigger-copy"><span class="account-trigger-name" id="account-trigger-name">Agente</span></span>
     </button>
