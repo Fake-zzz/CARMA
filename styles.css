@@ -668,3 +668,60 @@ h1 span { color: var(--accent); }
 #finish:disabled{opacity:1;cursor:pointer}
 @media(max-width:900px){.attributes-layout{grid-template-columns:1fr}.pentagon{width:min(470px,80vw)}.attributes-right{max-width:620px;margin:auto}.attributes-right #finish{width:100%}}
 @media(max-width:520px){.wizard{padding:10px 0 50px}.wizard-tabs{gap:6px}.wizard-tabs button{font-size:14px;padding:10px 11px}.wizard section{padding:15px;border-radius:13px}.class-layout{grid-template-columns:minmax(0,1fr)}.pentagon{width:min(390px,88vw);height:370px}#attrs label{width:86px;height:86px;font-size:17px}#attrs label input{font-size:22px;width:42px;height:33px}.attributes-right{font-size:17px}}
+
+/* Ordem 1 character sheet */
+.character-shell{max-width:1600px}
+.sheet-main{padding:28px 0 70px}
+.sheet-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin:24px 0 22px}
+.sheet-heading h1{margin:0;font:600 clamp(30px,4vw,44px) var(--font-display)}
+.sheet-grid{display:grid;grid-template-columns:minmax(265px, .9fr) minmax(290px,1fr) minmax(330px,1.15fr);gap:18px;align-items:start}
+.sheet-left,.sheet-right{display:grid;gap:14px;min-width:0}
+.sheet-card{padding:16px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#202020;box-shadow:0 8px 25px rgba(0,0,0,.12)}
+.sheet-card h2,.sheet-tab-panel h2{margin:0 0 14px;font:600 18px var(--font-display);color:#f73b42}
+.identity-top{display:grid;grid-template-columns:62px 1fr;gap:14px;align-items:center}
+.character-portrait{width:62px;height:62px;display:grid;place-items:center;border:1px solid #555;border-radius:8px;background:#151515;color:#f73b42;font:600 24px var(--font-display)}
+.identity-card label{display:grid;gap:5px;font-size:10px;color:#aaa}
+.identity-card input{min-width:0;width:100%;border:0;border-bottom:1px solid #aaa;border-radius:0;padding:5px 0;background:transparent;color:white;font-size:15px}
+.identity-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.identity-meta div{display:grid;gap:5px}.identity-meta small{font-size:9px;color:#aaa}.identity-meta strong{font-size:14px}
+.attribute-wheel{height:270px;position:relative;margin:0 auto;max-width:310px;background:radial-gradient(circle,#f73b4214 0,transparent 60%)}
+.attribute-wheel:before{content:"";position:absolute;width:140px;height:140px;left:calc(50% - 70px);top:calc(50% - 70px);border:1px solid rgba(247,59,66,.35);border-radius:50%}
+.attr-node{position:absolute;z-index:1;width:78px;height:78px;display:flex;flex-direction:column;justify-content:center;align-items:center;border:2px solid #f73b42;border-radius:50%;background:#1c1c1c;color:#aaa;font-size:10px}
+.attr-node input{width:52px;border:0;background:transparent;color:white;text-align:center;font:600 22px var(--font-display);outline:none}
+.attr-agi{top:0;left:calc(50% - 39px)}.attr-int{top:62px;right:12px}.attr-for{top:62px;left:12px}.attr-pre{bottom:0;left:calc(50% - 90px)}.attr-vig{bottom:0;right:calc(50% - 90px)}
+.wheel-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:600 13px var(--font-display);color:#f2eeee;white-space:nowrap}
+.compact-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.compact-stats label{display:grid;gap:6px;font-size:10px;color:#aaa}
+.compact-stats input,.compact-stats select,.defense-grid input,.defense-grid select{width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #555;border-radius:6px;background:#171717;color:#fff}
+.number-suffix{display:flex;align-items:center;gap:5px}.number-suffix span{color:#aaa}
+.resources{display:grid;gap:8px}.resources h2{margin-bottom:2px}
+.resource-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:7px;background:#333;font-size:10px;font-weight:700}
+.resource-bar span{display:flex;align-items:center;gap:5px}
+.resource-bar input{width:54px;padding:5px 3px;border:1px solid #ffffff44;border-radius:4px;background:#171717;color:white;text-align:center}
+.resource-bar.hp{background:#9f252b}.resource-bar.sanity{background:#7022bd}.resource-bar.effort{background:#ca7510}
+.defense-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.defense-grid h2{grid-column:1/-1;margin-bottom:0}
+.defense-grid label{display:grid;gap:5px;font-size:9px;color:#aaa}.defense-grid label:nth-last-child(-n+3){grid-column:1/-1}
+.skills-card{min-width:0;padding:15px 12px}
+.skills-head,.skill-row{display:grid;grid-template-columns:minmax(90px,1fr) 56px 48px 42px 42px;gap:3px;align-items:center}
+.skills-head{padding:6px 0;color:#aaa;font-size:9px;font-weight:700;text-align:center}
+.skills-head span:first-child{text-align:left}
+#skills-list{display:grid;gap:2px}
+.skill-row{min-height:26px;border-bottom:1px solid #333;font-size:11px;text-align:center}
+.skill-row span:first-child{text-align:left;font-weight:600}
+.skill-row span:nth-child(2){color:#90aaff}
+.skills-foot{margin:8px 0 0;font-size:9px;color:#aaa}
+.sheet-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:0 0 9px;border-bottom:1px solid #444}
+.sheet-tabs button{padding:8px 9px;border:0;border-radius:6px;background:transparent;color:#c8c4c4;text-transform:uppercase;font-size:10px;cursor:pointer}
+.sheet-tabs button.active,.sheet-tabs button:hover{color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+.sheet-tab-panel{display:none;min-height:300px;padding:12px 0}
+.sheet-tab-panel.active{display:grid;align-content:start;gap:10px}
+.sheet-tab-panel h2{padding-bottom:8px;border-bottom:1px solid var(--accent)}
+.ability-card,.description-card,.sheet-empty{padding:15px;border-radius:9px;background:#202020;border:1px solid rgba(255,255,255,.06)}
+.ability-card h3,.description-card h3{margin:0 0 8px;font-size:14px}
+.ability-card p,.description-card p{margin:0;color:#d1cccc;font-size:12px;line-height:1.55}
+.sheet-empty{color:#aaa;font-size:12px}
+.character-page #character-content[hidden]{display:none}
+@media(max-width:1100px){.sheet-grid{grid-template-columns:minmax(250px,.9fr) minmax(290px,1fr)}.sheet-right{grid-column:1/-1}.sheet-right .sheet-tab-panel{min-height:180px}}
+@media(max-width:700px){.sheet-main{padding-top:16px}.sheet-heading{display:block}.sheet-grid{grid-template-columns:1fr}.sheet-right{grid-column:auto}.skills-card{overflow:auto}.skills-head,.skill-row{min-width:330px}}
+@media(max-width:400px){.compact-stats{grid-template-columns:1fr 1fr}.identity-meta{grid-template-columns:1fr 1fr}}
