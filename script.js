@@ -491,6 +491,7 @@ function readCharacterForm() {
 }
 
 async function initCharacterPage() {
+  await recolorLogos();
   const loading = document.getElementById("character-loading");
   const form = document.getElementById("character-form");
   const id = location.pathname.match(/\/ordem1\/personagem\/([A-Za-z0-9]{20})\/?$/)?.[1];
