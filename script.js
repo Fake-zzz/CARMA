@@ -494,7 +494,7 @@ async function initCharacterPage() {
   data.origin = typeof origin === "object" ? (origin?.name || "Nenhuma") : (origin || "Nenhuma");
   for (const key of ["hp", "sanity", "effort"]) data[key] = { ...CHARACTER_DEFAULTS[key], ...(character.character_data?.[key] ?? {}) };
   document.getElementById("character-name").value = character.name;
-  document.getElementById("sheet-title")?.textContent = character.name;
+  if (document.getElementById("sheet-title")) document.getElementById("sheet-title").textContent = character.name;
   document.getElementById("class-name").textContent = data.class || "—";
   document.getElementById("origin-name").textContent = data.origin;
   document.getElementById("portrait-mark").textContent = (character.name || "?").trim().slice(0,1).toUpperCase();
