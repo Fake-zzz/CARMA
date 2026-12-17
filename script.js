@@ -508,6 +508,34 @@ async function initCharacterPage() {
   const skillRows = [["Acrobacia","agi"],["Adestramento","pre"],["Artes","pre"],["Atletismo","for"],["Atualidades","int"],["Ciências","int"],["Crime","agi"],["Diplomacia","pre"],["Enganação","pre"],["Fortitude","vig"],["Furtividade","agi"],["Iniciativa","agi"],["Intimidação","pre"],["Intuição","pre"],["Investigação","int"],["Luta","for"],["Medicina","int"],["Ocultismo","int"],["Percepção","pre"],["Pilotagem","agi"],["Pontaria","agi"],["Profissão","int"],["Reflexos","agi"],["Religião","pre"],["Sobrevivência","int"],["Tática","int"],["Tecnologia","int"],["Vontade","pre"]];
   document.getElementById("skills-list").innerHTML = skillRows.map(([n,a]) => `<div class="skill-row"><span>${n}</span><span>( ${a.toUpperCase()} )</span><span>( 0 )</span><span>0</span><span>0</span></div>`).join("");
   document.querySelectorAll("[data-sheet-tab]").forEach(button => button.addEventListener("click", () => { document.querySelectorAll("[data-sheet-tab]").forEach(b => b.classList.toggle("active", b===button)); document.querySelectorAll("[data-sheet-panel]").forEach(p => p.classList.toggle("active", p.dataset.sheetPanel===button.dataset.sheetTab)); }));
+  const numericFields = [...form.querySelectorAll('input[inputmode="numeric"]')];
+  numericFields.forEach(input => input.addEventListener("input", () => { input.value = input.value.replace(/[^0-9]/g, ""); }));
+  const syncResourceBars = () => {
+    for (const key of ["hp", "sanity", "effort"]) {
+      const current = Number(form.elements.namedItem(key+".current")?.value || 0);
+      const max = Number(form.elements.namedItem(key+".max")?.value || 0);
+      const control = form.querySelector(".resource-block."+({hp:"hp",sanity:"sanity",effort:"effort"})[key]+" .resource-control");
+      if (control) control.style.setProperty("--resource-fill", (max > 0 ? Math.max(0,Math.min(100,current/max*100)) : 0)+"%");
+    }
+  };
+  syncResourceBars();
+  form.querySelectorAll('.resource-value input').forEach(input => input.addEventListener("input", syncResourceBars));
+  document.querySelectorAll(".ability-card").forEach(card => {
+    const summary=card.querySelector("summary"), body=card.querySelector("p");
+    if (!summary || !body) return;
+    summary.addEventListener("click", event => {
+      event.preventDefault();
+      if (card.open) {
+        const height=body.getBoundingClientRect().height;
+        body.style.height=height+"px";
+        const animation=body.animate([{height:height+"px",opacity:1},{height:"0px",opacity:0}],{duration:220,easing:"ease"});
+        animation.onfinish=()=>{card.open=false;body.style.height="";};
+      } else {
+        card.open=true;body.style.height="0px";
+        requestAnimationFrame(()=>{const height=body.scrollHeight;const animation=body.animate([{height:"0px",opacity:0},{height:height+"px",opacity:1}],{duration:220,easing:"ease"});animation.onfinish=()=>body.style.height="";});
+      }
+    });
+  });
   fillCharacterForm(data);
   form.querySelectorAll("input, select").forEach((input) => { input.disabled = !ownedCharacter; });
   form.querySelectorAll(".resource-adjust").forEach((button) => { button.disabled = !ownedCharacter; });
