@@ -614,3 +614,20 @@ h1 span { color: var(--accent); }
 #finish:disabled{opacity:.45;cursor:not-allowed}
 #toast{position:fixed;z-index:100;bottom:30px;left:50%;transform:translateX(-50%);background:#f73b42;color:#1c1c1c;padding:12px 20px;border-radius:8px}
 @media(max-width:760px){.wizard{padding:18px 0 50px}.wizard-tabs{margin:14px auto 28px;flex-wrap:wrap;justify-content:center}.wizard-grid,.origin-layout{grid-template-columns:1fr;gap:16px}#origin-detail{min-height:180px;padding:10px 18px}.concept-tip{margin:8px 0}#attrs{width:100%;height:390px}#attrs label:nth-child(4){left:14%}#attrs label:nth-child(5){right:14%}}
+
+/* Class selection: information and progression in a clear two-column layout */
+.class-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);gap:28px;align-items:start}
+.class-info-column,.class-progression-column{min-width:0;padding:20px;background:#141414;border:1px solid rgba(247,59,66,.7)}
+.class-progression-column h2{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px;padding-bottom:12px;border-bottom:2px solid #f73b42;font-size:22px}
+.class-progression-column h2 span{font-size:14px;color:#f73b42}
+#class-list{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px}
+#class-list button{padding:10px 8px;text-transform:uppercase;font-size:14px}
+#class-detail{min-height:260px;padding:20px;background:#1c1c1c;border:1px solid #343434}
+#class-detail p{margin:0;padding:12px 0;border-bottom:1px solid #333;line-height:1.5}
+#class-detail p:last-child{border-bottom:0}
+#progression{max-height:640px;padding:4px 8px 4px 4px;border:0;background:transparent}
+#progression p{grid-template-columns:58px minmax(0,1fr) 52px;gap:10px;min-height:46px;padding:4px 0}
+#progression p b:first-child,#progression p b:last-child{border-radius:4px;background:#1c1c1c;font-variant-numeric:tabular-nums}
+.track-button{margin-top:16px;opacity:.5;cursor:not-allowed!important}
+@media(max-width:850px){.class-layout{grid-template-columns:1fr}.class-progression-column{margin-top:4px}#progression{max-height:440px}}
+@media(max-width:480px){.class-info-column,.class-progression-column{padding:14px}#class-list{grid-template-columns:repeat(2,minmax(0,1fr))}#progression p{grid-template-columns:48px minmax(0,1fr) 42px;gap:6px;font-size:13px}}
