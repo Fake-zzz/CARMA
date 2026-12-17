@@ -149,30 +149,6 @@ function renderAccount(profile) {
   setAvatar("account-panel-avatar", "account-panel-avatar-fallback", profile.avatar_url, profile.display_name);
 }
 
-async function createCharacter(userId) {
-  const button = document.querySelector(".create-character-button");
-  button.disabled = true;
-  const { data, error } = await supabase.from("characters").insert({
-    owner_id: userId,
-    system_slug: "ordem1",
-    name: "Novo Personagem",
-    character_data: {
-      class: "Combatente", origin: "Nenhuma",
-      attributes: { agi: 1, int: 1, for: 1, pre: 1, vig: 1 },
-      nex: 5, pd_per_turn: 0, movement: 0,
-      hp: { current: 0, max: 0 }, sanity: { current: 0, max: 0 },
-      effort: { current: 0, max: 0 }, defense: 0, block: 0, dodge: 0,
-      protection: "Nenhuma", resistances: "", proficiencies: "",
-    },
-  }).select("public_id").single();
-  button.disabled = false;
-  if (error || !data?.public_id) {
-    console.error("Erro ao criar personagem:", error);
-    return;
-  }
-  window.location.href = `personagem/${data.public_id}`;
-}
-
 async function loadCharacters(userId) {
   const container = document.getElementById("character-list");
   const { data, error } = await supabase
@@ -323,7 +299,7 @@ async function initApp() {
     appShell.hidden = false;
     loading.hidden = true;
     if (["order1", "jlurpg", "dagger"].includes(page)) await loadCharacters(session.user.id);
-    if (page === "order1") document.querySelector(".create-character-button")?.addEventListener("click", () => createCharacter(session.user.id));
+    if (page === "order1") document.querySelector(".create-character-button")?.addEventListener("click", () => { window.location.href = "novo-personagem/"; });
     if (page === "app") await loadCampaigns(session.user.id);
 
     const menuToggle = document.querySelector(".menu-toggle");
@@ -448,7 +424,7 @@ async function initApp() {
 
 if (page === "character") initCharacterPage();
 if (page === "login") initLogin();
-if (page === "app" || ["order1", "jlurpg", "dagger"].includes(page)) initApp();
+if (page === "app" || ["order1", "jlurpg", "dagger", "new-character"].includes(page)) initApp();
 
 const CHARACTER_DEFAULTS = {
   class: "Combatente", origin: "Nenhuma",
