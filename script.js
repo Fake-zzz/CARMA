@@ -422,7 +422,7 @@ async function initApp() {
   }
 }
 
-if (page === "character") initCharacterPage();
+if (page === "character") initCharacterPage().catch((error) => { console.error("Erro ao renderizar ficha:", error); const loading = document.getElementById("character-loading"); if (loading) loading.textContent = "Não foi possível carregar a ficha. Atualize a página para tentar novamente."; });
 if (page === "login") initLogin();
 if (page === "app" || ["order1", "jlurpg", "dagger", "new-character"].includes(page)) initApp();
 
@@ -494,7 +494,7 @@ async function initCharacterPage() {
   data.origin = typeof origin === "object" ? (origin?.name || "Nenhuma") : (origin || "Nenhuma");
   for (const key of ["hp", "sanity", "effort"]) data[key] = { ...CHARACTER_DEFAULTS[key], ...(character.character_data?.[key] ?? {}) };
   document.getElementById("character-name").value = character.name;
-  document.getElementById("sheet-title").textContent = character.name;
+  document.getElementById("sheet-title")?.textContent = character.name;
   document.getElementById("class-name").textContent = data.class || "—";
   document.getElementById("origin-name").textContent = data.origin;
   document.getElementById("portrait-mark").textContent = (character.name || "?").trim().slice(0,1).toUpperCase();
