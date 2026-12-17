@@ -431,7 +431,7 @@ const CHARACTER_DEFAULTS = {
   attributes: { agi: 1, int: 1, for: 1, pre: 1, vig: 1 },
   nex: 5, pd_per_turn: 0, movement: 0,
   hp: { current: 0, max: 0 }, sanity: { current: 0, max: 0 },
-  effort: { current: 0, max: 0 }, defense: 0, block: 0, dodge: 0,
+  effort: { current: 0, max: 0 }, defense: 0, defense_equipment: 0, defense_other: 0, block: 0, dodge: 0,
   protection: "Nenhuma", resistances: "", proficiencies: "",
 };
 
@@ -460,7 +460,7 @@ function readCharacterForm() {
       }
     } else {
       const input = form.elements.namedItem(key);
-      data[key] = ["nex", "pd_per_turn", "movement", "defense", "block", "dodge"].includes(key) ? Number(input.value || 0) : input.value;
+      data[key] = ["nex", "pd_per_turn", "movement", "defense", "defense_equipment", "defense_other", "block", "dodge"].includes(key) ? Number(input.value || 0) : input.value;
     }
   }
   return data;
@@ -537,6 +537,10 @@ async function initCharacterPage() {
     });
   });
   fillCharacterForm(data);
+  const defenseInput = form.elements.namedItem("defense");
+  const calcDefense = () => { defenseInput.value = 10 + Number(form.elements.namedItem("attributes.agi").value || 0) + Number(form.elements.namedItem("defense_equipment").value || 0) + Number(form.elements.namedItem("defense_other").value || 0); };
+  ["attributes.agi", "defense_equipment", "defense_other"].forEach(name => form.elements.namedItem(name).addEventListener("input", calcDefense));
+  calcDefense();
   form.querySelectorAll("input, select").forEach((input) => { input.disabled = !ownedCharacter; });
   form.querySelectorAll(".resource-adjust").forEach((button) => { button.disabled = !ownedCharacter; });
   document.getElementById("attribute-edit").disabled = !ownedCharacter;
