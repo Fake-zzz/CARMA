@@ -510,11 +510,40 @@ async function initCharacterPage() {
   document.querySelectorAll("[data-sheet-tab]").forEach(button => button.addEventListener("click", () => { document.querySelectorAll("[data-sheet-tab]").forEach(b => b.classList.toggle("active", b===button)); document.querySelectorAll("[data-sheet-panel]").forEach(p => p.classList.toggle("active", p.dataset.sheetPanel===button.dataset.sheetTab)); }));
   fillCharacterForm(data);
   form.querySelectorAll("input, select").forEach((input) => { input.disabled = !ownedCharacter; });
+  form.querySelectorAll(".resource-adjust").forEach((button) => { button.disabled = !ownedCharacter; });
+  document.getElementById("attribute-edit").disabled = !ownedCharacter;
   document.getElementById("character-loading").hidden = true;
   document.getElementById("character-content").hidden = false;
   document.getElementById("character-access").textContent = ownedCharacter ? "Suas alterações são salvas automaticamente." : "Visualização somente leitura.";
 
   if (!ownedCharacter) return;
+  const attrEdit = document.getElementById("attribute-edit");
+  const attrInputs = [...form.querySelectorAll(".attribute-wheel input")];
+  let attrEditing = false;
+  if (attrEdit) {
+    attrEdit.disabled = !ownedCharacter;
+    attrEdit.addEventListener("click", () => {
+      if (!ownedCharacter) return;
+      attrEditing = !attrEditing;
+      attrInputs.forEach(input => { input.disabled = !attrEditing; });
+      attrEdit.textContent = attrEditing ? "✓" : "✎";
+      attrEdit.setAttribute("aria-label", attrEditing ? "Salvar atributos" : "Editar atributos");
+      if (!attrEditing) form.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    attrInputs.forEach(input => { input.disabled = true; });
+  }
+  form.querySelectorAll(".resource-adjust").forEach(button => {
+    button.disabled = !ownedCharacter;
+    button.addEventListener("click", () => {
+      if (!ownedCharacter) return;
+      const input = form.elements.namedItem(button.dataset.target);
+      const maxName = button.dataset.target.replace(".current", ".max");
+      const max = Number(form.elements.namedItem(maxName)?.value ?? Infinity);
+      const limit = max > 0 ? max : Infinity;
+      input.value = Math.max(0, Math.min(limit, Number(input.value || 0) + Number(button.dataset.delta)));
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  });
   let saveTimer;
   form.addEventListener("input", scheduleSave);
   form.addEventListener("change", scheduleSave);
