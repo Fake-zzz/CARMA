@@ -1,0 +1,47 @@
+[
+  {
+    "category": "Livro Base",
+    "color": "#ff4747",
+    "name": "Artista",
+    "description": "Você era um ator, músico, escritor, dançarino, influenciador… Seu trabalho pode ter sido inspirado por uma experiência paranormal do passado e o que o público acha que é pura criatividade, a Ordem sabe que tem um lado mais sombrio.",
+    "skills": "Artes e Enganação",
+    "powerName": "Magnum Opus",
+    "powerDescription": "Você é famoso por uma de suas obras. Uma vez por missão, pode determinar que uma pessoa envolvida em uma cena de interação o reconheça. Você recebe +5 em testes de Presença e de perícias baseadas em Presença contra aquela pessoa."
+  },
+  {
+    "category": "Livro Base",
+    "color": "#ff4747",
+    "name": "Atleta",
+    "description": "Você competia em um esporte individual ou coletivo. Seu desempenho pode ser fruto de uma influência paranormal ou de um evento relacionado ao Outro Lado.",
+    "skills": "Acrobacia e Atletismo",
+    "powerName": "110%",
+    "powerDescription": "Quando faz um teste de perícia usando Força ou Agilidade (exceto Luta e Pontaria), pode gastar 2 PE para receber +5 nesse teste."
+  },
+  {
+    "category": "Livro Base",
+    "color": "#ff4747",
+    "name": "Militar",
+    "description": "Você serviu em uma força militar e passou muito tempo treinando com armas de fogo. Acostumado a obedecer ordens e partir em missões, está em casa na Ordo Realitas.",
+    "skills": "Pontaria e Tática",
+    "powerName": "Para Bellum",
+    "powerDescription": "Você recebe +2 em rolagens de dano com armas de fogo."
+  },
+  {
+    "category": "Sobrevivendo ao Horror",
+    "color": "#072152",
+    "name": "Nerd Entusiasta",
+    "description": "Você dedicou muito do seu tempo aprendendo sobre videogames, RPGs de mesa, ficção científica ou qualquer outro assunto considerado nerd.",
+    "skills": "Ciências e Tecnologia",
+    "powerName": "O Inteligentão",
+    "powerDescription": "O bônus que você recebe ao utilizar a ação de interlúdio ler aumenta em +1 dado (de +1d6 para +2d6)."
+  },
+  {
+    "category": "Arq. Sec. #9",
+    "color": "#3d5d86",
+    "name": "Treinado pela Hell Hunters",
+    "description": "",
+    "skills": "Escolha entre Luta e Fortitude ou Pontaria e Reflexos.",
+    "powerName": "Resistência do Treinamento",
+    "powerDescription": "Se escolheu Luta e Fortitude, recebe +2 PV no NEX 5% e +1 PV para cada 10% de NEX. Se escolheu Pontaria e Reflexos, recebe +1 PE no NEX 5% e +1 PE para cada 10% de NEX."
+  }
+]
